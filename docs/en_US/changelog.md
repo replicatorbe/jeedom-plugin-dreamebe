@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3 — 2026-10-18
+
+- An isolated timeout towards the DreameHome cloud is no longer logged as an
+  error, and so no longer creates an entry in the message centre: it is a
+  warning. The error is only raised on a robot's third network failure in a
+  row, once, and the return to normal is then reported in the log.
+
 ## 0.2 — 2026-09-23
 
 **The account**

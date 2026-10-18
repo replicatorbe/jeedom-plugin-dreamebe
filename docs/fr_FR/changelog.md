@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3 — 18/10/2026
+
+- Un délai dépassé isolé vers le cloud DreameHome n'est plus journalisé en
+  erreur, et ne crée donc plus de message dans le centre de messages : c'est un
+  avertissement. L'erreur n'est levée qu'au troisième échec réseau d'affilée
+  d'un robot, une seule fois, et le retour à la normale est alors signalé dans
+  le journal.
+
 ## 0.2 — 23/09/2026
 
 **Le compte**

@@ -557,14 +557,64 @@ class dreamebe extends eqLogic {
         }
 
         foreach ($eqLogics as $eqLogic) {
+            /* Relevé avant l'appel : poll() refait le même test, et un robot
+             * qui n'était pas à relire n'a rien prouvé sur le réseau — le
+             * compter comme un succès remettrait le compteur à zéro un cycle
+             * sur deux, et l'erreur ne viendrait jamais. */
+            $due = $eqLogic->isDue();
             try {
                 $eqLogic->poll(false, isset($summary[$eqLogic->getConfiguration('did')])
                                          ? $summary[$eqLogic->getConfiguration('did')] : null);
+                if ($due) {
+                    $eqLogic->clearNetworkFailures();
+                }
+            } catch (dreamebeApiException $e) {
+                if ($e->getCode() !== dreamebeApiException::NETWORK) {
+                    log::add('dreamebe', 'error', $eqLogic->getHumanName() . ' : ' . $e->getMessage());
+                    continue;
+                }
+                $eqLogic->noteNetworkFailure($e->getMessage());
             } catch (Throwable $e) {
                 log::add('dreamebe', 'error', $eqLogic->getHumanName() . ' : ' . $e->getMessage());
             }
         }
         self::saveSession();
+    }
+
+    /*
+     * Un délai dépassé isolé n'est pas une panne : le cloud de Dreame en sème
+     * quelques-uns par mois, chacun suivi d'un retour à la normale. Journalisé
+     * en « error », chacun créait un message dans le centre de messages pour
+     * rien. On avertit donc, et l'erreur ne tombe qu'au troisième échec
+     * d'affilée — une seule fois, pas à chaque cycle suivant : le message dit
+     * déjà tout, le répéter chaque minute le noierait.
+     */
+    const NETWORK_ERROR_AFTER = 3;
+
+    public function noteNetworkFailure($_message) {
+        $count = (int) $this->getCache('network_failures', 0) + 1;
+        $this->setCache('network_failures', $count);
+        if ($count === self::NETWORK_ERROR_AFTER) {
+            log::add('dreamebe', 'error', $this->getHumanName() . ' : '
+                     . sprintf(__('injoignable %d fois de suite :', __FILE__), $count) . ' ' . $_message);
+            return;
+        }
+        log::add('dreamebe', 'warning', $this->getHumanName() . ' : ' . $_message
+                 . ' (' . sprintf(__('échec réseau n° %d', __FILE__), $count) . ')');
+    }
+
+    /* Première lecture aboutie : le compteur repart de zéro. Le retour n'est
+     * annoncé que si l'erreur l'avait été — sinon il n'y a rien à démentir. */
+    public function clearNetworkFailures() {
+        $count = (int) $this->getCache('network_failures', 0);
+        if ($count === 0) {
+            return;
+        }
+        $this->setCache('network_failures', 0);
+        if ($count >= self::NETWORK_ERROR_AFTER) {
+            log::add('dreamebe', 'info', $this->getHumanName() . ' : '
+                     . sprintf(__('rétabli après %d échecs réseau.', __FILE__), $count));
+        }
     }
 
     /* L'intervalle de relecture est-il écoulé ? Pendant un nettoyage, on
