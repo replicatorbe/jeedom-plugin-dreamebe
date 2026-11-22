@@ -65,7 +65,7 @@ class dreamebe extends eqLogic {
      * appartient. La méthode applyDefaultVisibility() permet d'y revenir quand
      * il le demande.
      */
-    public static $visibleByDefault = array(
+    public static $_visibleByDefault = array(
         'etat', 'batterie', 'erreur', 'station', 'carte',
         'demarrer', 'pause', 'arreter', 'retour_station', 'localiser',
         'regler_aspiration', 'regler_mode', 'regler_humidite', 'regler_eau',
@@ -77,7 +77,7 @@ class dreamebe extends eqLogic {
         if (strpos($_logicalId, 'room::') === 0) {
             return 1;
         }
-        return in_array($_logicalId, self::$visibleByDefault, true) ? 1 : 0;
+        return in_array($_logicalId, self::$_visibleByDefault, true) ? 1 : 0;
     }
 
     /*
@@ -334,7 +334,7 @@ class dreamebe extends eqLogic {
      * « rapide » distingue ce qui bouge pendant un nettoyage — et doit donc être
      * relu à chaque cycle — de ce qui est un réglage, relu avec l'entretien.
      */
-    public static $extras = array(
+    public static $_extras = array(
         'drying_progress'   => array('sechage_progression', 'Progression du séchage', 'numeric', '%', 43, true),
         'task_type'         => array('type_tache', 'Type de tâche', 'enum', 'taskTypes', 44, true),
         'relocation'        => array('localisation', 'Localisation', 'enum', 'relocation', 45, true),
@@ -363,7 +363,7 @@ class dreamebe extends eqLogic {
      * attend true n'a aucun effet visible — la commande semble réussir et rien
      * ne change.
      */
-    public static $extraActions = array(
+    public static $_extraActions = array(
         'volume'            => array('regler_volume', 'Régler le volume', 'slider', null, 90, 'int'),
         'dnd'               => array('regler_dnd', 'Régler « Ne pas déranger »', 'select',
                                      '0|Désactivé;1|Activé', 91, 'bool'),
@@ -720,7 +720,7 @@ class dreamebe extends eqLogic {
             $wanted[] = 'water_volume';
         }
 
-        foreach (self::$extras as $name => $extra) {
+        foreach (self::$_extras as $name => $extra) {
             if ($extra[5]) {
                 $wanted[] = $name;
             }
@@ -908,7 +908,7 @@ class dreamebe extends eqLogic {
      * cycle lent pour la plupart.
      */
     public function applyExtras($_props, $_values) {
-        foreach (self::$extras as $name => $extra) {
+        foreach (self::$_extras as $name => $extra) {
             if (!isset($_props[$name])) {
                 continue;
             }
@@ -1028,7 +1028,7 @@ class dreamebe extends eqLogic {
      */
     public function refreshSettings() {
         $props = array();
-        foreach (self::$extras as $name => $extra) {
+        foreach (self::$_extras as $name => $extra) {
             if ($extra[5] || $this->supported($name) !== true) {
                 continue;
             }
@@ -1650,14 +1650,14 @@ class dreamebe extends eqLogic {
      * commande semble réussir, et le cycle suivant réaffiche l'ancienne valeur.
      */
     public function commandSetExtra($_name, $_value) {
-        if (!isset(self::$extraActions[$_name])) {
+        if (!isset(self::$_extraActions[$_name])) {
             throw new Exception(__('Réglage inconnu :', __FILE__) . ' ' . $_name);
         }
         if ($_value === null || $_value === '') {
             throw new Exception(__('Indiquez une valeur pour ce réglage.', __FILE__));
         }
-        $action = self::$extraActions[$_name];
-        $extra = self::$extras[$_name];
+        $action = self::$_extraActions[$_name];
+        $extra = self::$_extras[$_name];
         $prop = dreamebeSpec::$properties[$_name];
         $value = ($action[5] === 'bool') ? ((int) $_value === 1) : (int) $_value;
 
@@ -1877,7 +1877,7 @@ class dreamebe extends eqLogic {
         }
 
         /* --- Propriétés secondaires ------------------------------------ */
-        foreach (self::$extras as $name => $extra) {
+        foreach (self::$_extras as $name => $extra) {
             if ($this->supported($name) !== true) {
                 continue;
             }
@@ -1891,11 +1891,11 @@ class dreamebe extends eqLogic {
             $this->addCmd($extra[0], $extra[1], 'info', $subType, $options);
         }
 
-        foreach (self::$extraActions as $name => $action) {
+        foreach (self::$_extraActions as $name => $action) {
             if ($this->supported($name) !== true) {
                 continue;
             }
-            $options = array('order' => $action[4], 'value' => $this->cmdId(self::$extras[$name][0]));
+            $options = array('order' => $action[4], 'value' => $this->cmdId(self::$_extras[$name][0]));
             if ($action[3] !== null) {
                 $options['listValue'] = __($action[3], __FILE__);
             }
@@ -2207,7 +2207,7 @@ class dreamebeCmd extends cmd {
         /* Les réglages secondaires sont décrits par une table : les aiguiller
          * un par un aurait demandé autant de cas que d'entrées, et un oubli à
          * chaque ajout. */
-        foreach (dreamebe::$extraActions as $name => $action) {
+        foreach (dreamebe::$_extraActions as $name => $action) {
             if ($logicalId === $action[0]) {
                 return $eqLogic->commandSetExtra($name, self::argument($_options));
             }

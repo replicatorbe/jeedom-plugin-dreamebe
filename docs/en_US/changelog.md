@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4 — 2026-11-22
+
+- Creating a new equipment could fail with "Unknown column": three internal
+  lists of the class were read by the Jeedom core as columns of the equipment
+  table. Existing equipment was not affected.
+
 ## 0.3 — 2026-10-18
 
 - An isolated timeout towards the DreameHome cloud is no longer logged as an

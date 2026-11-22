@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4 — 22/11/2026
+
+- La création d'un nouvel équipement pouvait échouer sur « Unknown column » :
+  trois listes internes de la classe étaient lues par le cœur de Jeedom comme
+  des colonnes de la table des équipements. Les équipements existants
+  n'étaient pas touchés.
+
 ## 0.3 — 18/10/2026
 
 - Un délai dépassé isolé vers le cloud DreameHome n'est plus journalisé en

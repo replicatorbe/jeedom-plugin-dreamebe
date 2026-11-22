@@ -24,7 +24,9 @@ $problems = array();
  * DB::save() traite les autres comme des colonnes de la table : une propriété
  * « $refreshError » fait échouer la création d'un équipement sur « Unknown
  * column », sans que le journal du plugin en dise un mot. */
-preg_match_all('/^\s*(?:private|protected|public)\s+(?!static|function)\$(\w+)/m', $source, $m);
+/* Statiques comprises : DB::getFields() passe par ReflectionClass::getProperties(),
+ * qui ne fait pas la différence. */
+preg_match_all('/^\s*(?:(?:private|protected|public|static|readonly)\s+)+(?:\??[\w\\\\|]+\s+)?\$(\w+)/m', $source, $m);
 foreach ($m[1] as $name) {
     if (strpos($name, '_') !== 0) {
         $problems[] = 'Propriété sans souligné initial : $' . $name
