@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5 — 23/12/2026
+
+- **Raccourcis de l'application.** Les programmes de nettoyage enregistrés dans
+  DreameHome deviennent des commandes : une par raccourci (« Raccourci : … »),
+  plus `lancer_raccourci`, qui accepte un nom ou un identifiant, et `raccourcis`,
+  qui en rend la liste. Le robot ne reçoit que l'identifiant et déroule lui-même
+  le programme. Liste relevée sur X40 Ultra Complete.
+
 ## 0.4 — 22/11/2026
 
 - La création d'un nouvel équipement pouvait échouer sur « Unknown column » :

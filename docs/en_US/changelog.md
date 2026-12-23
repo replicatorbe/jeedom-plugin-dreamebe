@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5 — 2026-12-23
+
+- **Application shortcuts.** Cleaning programmes saved in DreameHome become
+  commands: one per shortcut, plus `lancer_raccourci`, which accepts a name or an
+  identifier, and `raccourcis`, which lists them. The robot receives the
+  identifier alone and runs the programme itself. List read on X40 Ultra Complete.
+
 ## 0.4 — 2026-11-22
 
 - Creating a new equipment could fail with "Unknown column": three internal
